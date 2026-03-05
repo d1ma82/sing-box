@@ -1,0 +1,106 @@
+{
+  "log": {
+    "level": "warn",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "remote-dns",
+        "address": "https://8.8.8.8/dns-query",
+        "detour": "proxy"
+      },
+      {
+        "tag": "local-dns",
+        "address": "127.0.0.53",
+        "detour": "direct"
+      }
+    ],
+    "rules": [
+      {
+         "domain_suffix": [".ru", ".su", ".ru.net", "yandex.net"],
+         "server": "local-dns",
+         "action": "route"
+      },
+      {
+        "server": "remote-dns",
+        "action": "route"
+      }
+    ],
+    "final": "remote-dns",
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "interface_name": "tun",
+      "address": [
+        "172.19.0.1/30"
+      ],
+      "mtu": 1500,
+      "auto_route": false,
+      "strict_route": false,
+      "stack": "gvisor",
+      "sniff": true,
+      "sniff_override_destination": true
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "proxy",
+      "server": "176.108.246.233",
+      "server_port": 4441,
+      "uuid": "f2e4aa7b-5677-49fc-9faa-39094d8ff81b",
+      "flow": "xtls-rprx-vision",
+      "packet_encoding": "xudp",
+      "network": "tcp",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.vk.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "hzUot1mj4w4cTHBieKFjoT9s2Dp73cE_xWLs4moXVnQ",
+          "short_id": "8e28288158deb597"
+        }
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "local-dns",
+    "rules": [
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+         "domain_suffix": [".ru", ".su", ".ru.net", "yandex.net"],
+         "action": "route",
+         "outbound": "direct"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "network": [
+          "tcp",
+          "udp"
+        ],
+        "action": "route",
+        "outbound": "proxy"
+      }
+    ]
+  }
+}
