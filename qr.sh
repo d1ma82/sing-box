@@ -1,7 +1,5 @@
 #!/bin/bash
 
-echo "Текущая директория: $(pwd)"
-
 # Проверка наличия аргумента
 if [ -z "$1" ]; then
     echo "Использование: $0 <код файла>"
@@ -18,5 +16,3 @@ fi
 
 cat $FILE | qrencode -t png -o - | imv-wayland -
 # qrencode -o "$1.png" -t png < $FILE
-
-echo "Готово."
