@@ -7,12 +7,13 @@
     "servers": [
       {
         "tag": "remote-dns",
-        "address": "https://8.8.8.8/dns-query",
+	"type": "https",
+        "server": "8.8.8.8",
         "detour": "proxy"
       },
       {
         "tag": "local-dns",
-        "address": "127.0.0.53",
+	"type": "local",
         "detour": "direct"
       }
     ],
@@ -77,7 +78,11 @@
   ],
   "route": {
     "auto_detect_interface": true,
-    "default_domain_resolver": "local-dns",
+    "default_domain_resolver": {
+	"server": "local-dns",
+ 	"rewrite_ttl": 60,
+	"client_subnet": "127.0.0.53"
+	},
     "rules": [
       {
         "protocol": "dns",
